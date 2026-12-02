@@ -99,6 +99,8 @@ def infer_loader():
 
 
 def train_one_epoch(model, opt, loader, device) -> list[float]:
+    if device.type == "cuda":
+        torch.backends.cudnn.benchmark = True
     model.train()
     loss_tensors = []
     non_blocking = device.type == "cuda"
@@ -115,6 +117,8 @@ def train_one_epoch(model, opt, loader, device) -> list[float]:
 
 
 def prepare_for_inference(model, device):
+    if device.type == "cuda":
+        torch.backends.cudnn.benchmark = True
     return model.to(device).eval()
 
 
