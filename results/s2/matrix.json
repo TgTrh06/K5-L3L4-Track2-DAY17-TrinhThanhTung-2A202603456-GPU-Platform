@@ -1,0 +1,45 @@
+{
+  "n": 8,
+  "seconds": {
+    "w1/sequential": 5.608292999997502,
+    "w1/threads": 7.3000678999960655,
+    "w1/processes": 4.779643100002431,
+    "w1/async": 6.821951799996896,
+    "w2/sequential": 9.458202699999674,
+    "w2/threads": 2.766665399991325,
+    "w2/processes": 5.246914799994556,
+    "w2/async": 11.812919399992097,
+    "w3/sequential": 6.8152374000055715,
+    "w3/threads": 0.8524070999992546,
+    "w3/processes": 3.198282299999846,
+    "w3/async": 1.1004844999988563
+  },
+  "time": 1796181916.0038571,
+  "fingerprint": {
+    "python": "3.12.6",
+    "os": "Windows 11",
+    "machine": "AMD64",
+    "cpu_count": 12,
+    "node_hash": "d6cf45eaac5d",
+    "time": 1796181916.3206766,
+    "nvidia_smi": {
+      "name": "NVIDIA GeForce GTX 1650 with Max-Q Design",
+      "driver": "595.79",
+      "memory": "4096 MiB",
+      "uuid_hash": "ef1b9d2baf94"
+    },
+    "torch": "2.14.1+cu126",
+    "torch_cuda": "12.6",
+    "torch_hip": null,
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce GTX 1650 with Max-Q Design",
+    "capability": [
+      7,
+      5
+    ],
+    "cudnn": 91002,
+    "mps_available": false
+  },
+  "predictions_sha": "3ff52558761da65d",
+  "predictions_mtime": 1796181817.2621858
+}

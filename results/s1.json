@@ -1,0 +1,11 @@
+{
+  "source": "bench_cudnn_bench.json",
+  "gpu": "NVIDIA GeForce GTX 1650 with Max-Q Design",
+  "valid": true,
+  "X_gpu_img_s": 4136.609031198389,
+  "batch": 256,
+  "p50_ms": 56.27180000010412,
+  "p95_ms": 58.79190000996459,
+  "T_cold_s": 1.8727246000053128,
+  "time": 1796181496.9545698
+}
