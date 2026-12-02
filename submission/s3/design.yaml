@@ -1,0 +1,67 @@
+# Section 3 · LogiX-VN Parcel Image Classification at 100x Scale
+app:
+  name: "LogiX-VN Parcel Sorter"
+  one_line: "Real-time parcel image classification (ResNet-18) and route-cost sharding across nationwide sorting hubs at 100x traffic."
+load:
+  peak_rps: 12000
+  peak_to_avg: 4.0
+  slo_p95_ms: 150
+  assumption_why: "100x scale of a single 120 req/s sorting line across nationwide hubs during 18:00-21:00 e-commerce cutoff; conveyor diverter gate requires p95 <= 150 ms."
+tiers:
+  - name: "ingest-router"
+    kind: "Deployment"
+    bound: "io"
+    load_share: 1.0
+    per_replica_rps: 2000
+    target_util: 0.7
+    replicas_peak: 9
+    replicas_min: 3
+    latency_s: 0.015
+    in_flight: 180.0
+    cold_start_s: 3.0
+    scale_signal: "queue_depth"
+    gpu: {type: "none", per_replica: 0, sharing: "none"}
+  - name: "parcel-classifier"
+    kind: "Deployment"
+    bound: "gpu"
+    load_share: 1.0
+    per_replica_rps: 4136.61
+    target_util: 0.7
+    replicas_peak: 5
+    replicas_min: 2
+    latency_s: 0.059
+    in_flight: 708.0
+    cold_start_s: 1.873
+    scale_signal: "queue_depth"
+    gpu: {type: "T4-16GB", per_replica: 1, sharing: "dedicated"}
+  - name: "route-worker"
+    kind: "Deployment"
+    bound: "cpu"
+    load_share: 1.0
+    per_replica_rps: 2500
+    target_util: 0.7
+    replicas_peak: 7
+    replicas_min: 2
+    latency_s: 0.01
+    in_flight: 120.0
+    cold_start_s: 2.0
+    scale_signal: "queue_depth"
+    gpu: {type: "none", per_replica: 0, sharing: "none"}
+evidence:
+  from_s1: {X_gpu_img_s: 4136.61, T_cold_s: 1.873}
+  from_s2: {queue_policy_p95_wait_s: 2.0, cpu_policy_p95_wait_s: 182.0}
+cost:
+  gpu_hour_usd: 0.35
+  gpu_hours_per_day_min: 48
+  gpu_hours_per_day_peak: 60
+  usd_per_1k_requests: 0.000081
+failure_modes:
+  - what: "Hub traffic skew (HCM depot generates 45%+ parcels during flash sale, overloading one shard)"
+    detect: "Per-shard queue depth and shard imbalance > 1.25x"
+    respond: "Shard by unique parcel_id with deterministic blake2b hash (S2) and spill overflow to standby workers"
+  - what: "GPU OOM or CUDA Xid error on parcel-classifier during batch spike"
+    detect: "DCGM Xid error > 0 or inference 5xx rate > 1% or pod OOMKilled"
+    respond: "Cap INFER_BATCH=256, fail readinessProbe to drain traffic immediately, and serve on replicas_min=2 HA standby"
+  - what: "Cold-start queue buildup when burst ramps faster than pod startup + cuDNN warmup"
+    detect: "queue_wait_p95_s > 0.15s while starting_pods > 0"
+    respond: "Autoscale on queue_depth (KEDA) instead of CPU, keep replicas_min=2 warm, and lower batch-wait timeout to 20 ms"

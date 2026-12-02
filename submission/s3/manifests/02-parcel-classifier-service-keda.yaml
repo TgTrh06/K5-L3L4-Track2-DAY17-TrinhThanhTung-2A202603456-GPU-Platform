@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: parcel-classifier
+spec:
+  selector:
+    app: logix-parcel-classifier
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: parcel-classifier-queue-scaler
+spec:
+  scaleTargetRef:
+    name: parcel-classifier
+  pollingInterval: 5
+  cooldownPeriod: 30
+  minReplicaCount: 2
+  maxReplicaCount: 5
+  triggers:
+    - type: prometheus
+      metadata:
+        serverAddress: http://prometheus-operated.monitoring:9090
+        metricName: parcel_queue_waiting
+        query: sum(parcel_queue_waiting)
+        threshold: "200"

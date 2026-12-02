@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: parcel-classifier
+  labels:
+    app: logix-parcel-classifier
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: logix-parcel-classifier
+  template:
+    metadata:
+      labels:
+        app: logix-parcel-classifier
+    spec:
+      containers:
+        - name: classifier
+          image: logixvn/parcel-resnet18:v1
+          ports:
+            - containerPort: 8000
+          env:
+            - name: INFER_BATCH
+              value: "256"
+            - name: CUDNN_BENCHMARK
+              value: "1"
+          resources:
+            requests:
+              cpu: "2"
+              memory: "4Gi"
+              nvidia.com/gpu: 1
+            limits:
+              cpu: "4"
+              memory: "8Gi"
+              nvidia.com/gpu: 1
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8000
+            initialDelaySeconds: 3
+            periodSeconds: 2
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10

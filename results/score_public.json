@@ -59,12 +59,12 @@
     "max": 3,
     "got": 3
   },
-  "s3.consistency checks 0/1": {
+  "s3.consistency checks 22/22": {
     "max": 12,
-    "got": 0
+    "got": 12
   },
   "total": [
-    55,
+    67,
     67
   ]
 }
