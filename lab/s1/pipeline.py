@@ -100,33 +100,24 @@ def infer_loader():
 
 def train_one_epoch(model, opt, loader, device) -> list[float]:
     model.train()
-    losses = []
-    use_amp = device.type == "cuda"
-    scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
-    non_blocking = use_amp
-    for step, (x, y) in enumerate(loader):
+    loss_tensors = []
+    non_blocking = device.type == "cuda"
+    for x, y in loader:
         x = _preprocess_on_device(x.to(device, non_blocking=non_blocking))
         y = y.to(device, non_blocking=non_blocking)
         opt.zero_grad(set_to_none=True)
-        with torch.amp.autocast("cuda", dtype=torch.float16, enabled=use_amp):
-            loss = F.cross_entropy(model(x), y)
-        scaler.scale(loss).backward()
-        scaler.step(opt)
-        scaler.update()
-        losses.append(loss.item())
-        if step % 100 == 0:
-            print(f"  step {step:4d}  loss {np.mean(losses[-100:]):.3f}")
-    return losses
+        loss = F.cross_entropy(model(x), y)
+        loss.backward()
+        opt.step()
+        # Avoid per-step CPU-GPU sync (.item()); read losses once at end of epoch
+        loss_tensors.append(loss.detach())
+    return torch.stack(loss_tensors).cpu().tolist() if loss_tensors else []
 
 
 def prepare_for_inference(model, device):
-    model = model.to(device).eval()
-    if device.type == "cuda":
-        model = model.half()
-    return model
+    return model.to(device).eval()
 
 
 @torch.no_grad()
 def infer_step(model, x):
-    dtype = torch.float16 if x.device.type == "cuda" else torch.float32
-    return model(_preprocess_on_device(x, dtype=dtype))
+    return model(_preprocess_on_device(x))
