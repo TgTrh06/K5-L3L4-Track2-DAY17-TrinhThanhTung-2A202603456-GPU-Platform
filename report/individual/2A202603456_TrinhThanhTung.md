@@ -4,10 +4,10 @@
 
 ## 1. Thông tin học viên
 
-- Họ và tên:
-- MSSV:
-- Lớp:
-- Email:
+- Họ và tên: Trịnh Thanh Tùng
+- MSSV: 2A202603456
+- Lớp: L3A
+- Email: 26ai.tungtt2@vinuni.edu.vn
 - Link repo bài nộp:
 - Ngày học Day17 theo lịch lớp:
 - Môi trường S1 và laptop S2:
